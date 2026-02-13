@@ -1,0 +1,198 @@
+# System Configuration
+# IoT Face Detection System
+
+# Camera Settings
+camera:
+  device_id: 0                    # 0 for USB/default camera, use 'pi' for Pi Camera
+  resolution:
+    width: 640
+    height: 480
+  fps: 15                         # Frames per second (lower = less CPU usage)
+  rotation: 0                     # 0, 90, 180, 270
+  flip_horizontal: false
+  flip_vertical: false
+
+# Face Detection Settings
+face_detection:
+  method: "hog"                   # 'hog' (faster, CPU) or 'cnn' (accurate, GPU)
+  scale_factor: 0.5               # Scale down image before processing (0.25-1.0)
+  min_face_size: 50               # Minimum face size in pixels
+  detection_interval: 2           # Process every N frames (higher = faster)
+
+# Face Recognition Settings  
+face_recognition:
+  model: "large"                  # 'small' or 'large' (large is more accurate)
+  tolerance: 0.6                  # Lower = stricter matching (0.4-0.7)
+  num_jitters: 1                  # Number of re-samples for encoding (1-100)
+  encoding_model: "large"         # Model for face encoding
+
+# User Registration
+registration:
+  required_images: 5              # Number of photos to capture per user
+  capture_delay: 1.0              # Seconds between captures
+  min_face_quality: 0.7           # Minimum quality score (0-1)
+  store_images: true              # Save captured images
+
+# Database Configuration
+database:
+  type: "sqlite"                  # 'sqlite', 'mysql', 'postgresql'
+  path: "data/database.db"        # Path for SQLite
+  # For MySQL/PostgreSQL, uncomment and configure:
+  # host: "localhost"
+  # port: 3306                    # 3306 for MySQL, 5432 for PostgreSQL
+  # username: "root"
+  # password: "password"
+  # database: "face_detection"
+  backup_enabled: true
+  backup_interval: 86400          # Seconds (86400 = daily)
+
+# IoT Hardware Control (Raspberry Pi GPIO)
+gpio:
+  enabled: true
+  pin_mode: "BCM"                 # 'BCM' or 'BOARD'
+  pins:
+    lock: 17                      # Electromagnetic lock control
+    led_green: 27                 # Success indicator
+    led_red: 22                   # Failure indicator
+    buzzer: 23                    # Alert buzzer
+  lock_duration: 5                # Seconds to keep lock open
+
+# Access Control
+access_control:
+  mode: "whitelist"               # 'whitelist' or 'blacklist'
+  max_attempts: 3                 # Max failed attempts before alert
+  cooldown_period: 60             # Seconds to wait after max attempts
+  require_confidence: 0.75        # Minimum confidence for access (0-1)
+
+# Cloud Integration
+cloud:
+  enabled: false                  # Enable cloud connectivity
+  provider: "aws"                 # 'aws', 'azure', 'gcp', 'custom'
+  endpoint: "https://api.example.com"
+  api_key: "your-api-key-here"
+  sync_interval: 300              # Seconds between syncs
+  upload_images: false            # Upload captured images to cloud
+
+# MQTT Configuration
+mqtt:
+  enabled: false
+  broker: "localhost"
+  port: 1883
+  username: ""
+  password: ""
+  topics:
+    status: "face_detection/status"
+    events: "face_detection/events"
+    commands: "face_detection/commands"
+  qos: 1                          # Quality of Service (0, 1, or 2)
+
+# Notifications
+notifications:
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    sender_email: "your-email@gmail.com"
+    sender_password: "your-password"
+    recipients:
+      - "admin@example.com"
+    notify_on:
+      - "unauthorized_access"
+      - "system_error"
+  
+  sms:
+    enabled: false
+    provider: "twilio"            # 'twilio' or 'custom'
+    account_sid: "your-account-sid"
+    auth_token: "your-auth-token"
+    from_number: "+1234567890"
+    to_numbers:
+      - "+1234567890"
+    notify_on:
+      - "unauthorized_access"
+  
+  telegram:
+    enabled: false
+    bot_token: "your-bot-token"
+    chat_id: "your-chat-id"
+
+# Logging
+logging:
+  level: "INFO"                   # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "logs/system.log"
+  max_file_size: 10485760         # 10 MB
+  backup_count: 5                 # Keep last 5 log files
+  console_output: true
+  log_events:
+    - "access_granted"
+    - "access_denied"
+    - "user_registered"
+    - "system_error"
+    - "face_detected"
+
+# Performance
+performance:
+  enable_gpu: false               # Use GPU acceleration if available
+  threads: 2                      # Number of processing threads
+  cache_encodings: true           # Cache face encodings in memory
+  cache_size: 100                 # Maximum cached encodings
+  optimize_memory: true           # Enable memory optimization
+
+# Security
+security:
+  encrypt_database: true          # Encrypt face encodings
+  encryption_key: "generate-secure-key-here"
+  https_only: true                # Force HTTPS for cloud communication
+  session_timeout: 3600           # Seconds (1 hour)
+  require_authentication: true    # Require auth for admin access
+  admin_password: "change-this-password"
+
+# Web Dashboard
+web_dashboard:
+  enabled: false
+  host: "0.0.0.0"                 # Listen on all interfaces
+  port: 5000
+  debug: false
+  secret_key: "generate-random-secret-key"
+  enable_live_feed: true          # Stream live camera feed
+
+# System Settings
+system:
+  name: "IoT Face Detection System"
+  location: "Main Entrance"       # Physical location description
+  timezone: "UTC"
+  auto_start: true                # Start on boot
+  watchdog_enabled: true          # Auto-restart on crash
+  update_check: true              # Check for updates
+
+# Advanced Features
+advanced:
+  anti_spoofing:
+    enabled: false                # Liveness detection
+    method: "blink_detection"     # 'blink_detection' or 'depth_analysis'
+  
+  mask_detection:
+    enabled: false                # Detect face masks
+    allow_masked: false           # Allow access with mask
+  
+  emotion_recognition:
+    enabled: false
+  
+  age_gender_detection:
+    enabled: false
+
+# Maintenance
+maintenance:
+  auto_backup: true
+  backup_time: "02:00"            # HH:MM format
+  auto_cleanup:
+    enabled: true
+    retention_days: 30            # Delete logs/images older than N days
+  health_check_interval: 60       # Seconds
+
+# Development
+development:
+  debug_mode: false
+  show_preview: true              # Show camera preview window
+  save_debug_images: false        # Save processed images for debugging
+  benchmark_mode: false           # Log performance metrics
